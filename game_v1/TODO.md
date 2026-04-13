@@ -10,3 +10,5 @@
 - making things modular
 
 - considering how episodes progress on the timeline
+
+- deploy how to deploy vanilla js css and html on github.io free site!! 
