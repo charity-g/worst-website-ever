@@ -7,96 +7,29 @@
 </head>
 <body>
 
-<p id="block" contenteditable="true">Edit me</p>
-<!-- <img id="cursor" src="../assets/gamecursor.png" /> -->
+<H1>Worst Website Ever</H1>
+<h2>Welcome to the worst website ever.</h2>
+<div>
+    <p>
+        Designed by
+        <span>Charity Grey </span>
+        <a href="https://github.com/charity-g">github icon</a>
+        <a href="https://linkedin.com/in/charity-g">linkedin icon</a>
+        copyright 2026
+    </p>
+</div>
 
+<div>
+    <p>This is a website that aims to be the worst website ever.</p>
+    <p>I hope that it will teach people technology literacy to work with systems and software and tech, especially non-technical people so that they are able to appreciate technology for it's complexity and history rather than treating it like magic.</p>
+    <p>It is a work in progress and will be updated semi-regularly, no promises.</p>
+</div>
+
+<div>
+    <button> Start Game </button>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
-
-<script>
-const { Engine, Bodies, Body, World, Mouse, MouseConstraint } = Matter;
-
-const engine = Engine.create();
-const world = engine.world;
-
-// Floor
-const ground = Bodies.rectangle(window.innerWidth/2, window.innerHeight + 50,
-  window.innerWidth, 100, { isStatic: true });
-
-// Paragraph physics body
-const pEl = document.getElementById("block");
-
-const pBody = Bodies.rectangle(200, 50, 150, 60, {
-  restitution: 0.3,
-  friction: 0.4
-});
-
-World.add(world, [ground, pBody]);
-
-// Mouse cursor physics object (invisible body, DOM follows)
-const cursorBody = Bodies.circle(100, 100, 16, { isStatic: true });
-World.add(world, cursorBody);
-
-// Mouse control
-const mouse = Mouse.create(document.body);
-const mouseConstraint = MouseConstraint.create(engine, {
-  mouse,
-  constraint: { stiffness: 0.2 }
-});
-World.add(world, mouseConstraint);
-
-// Sync loop
-function update() {
-  Engine.update(engine);
-
-  // --- sync paragraph ---
-  const rect = pEl.getBoundingClientRect();
-
-  Body.setPosition(pBody, {
-    x: pBody.position.x,
-    y: pBody.position.y
-  });
-
-  pEl.style.transform =
-    `translate(${pBody.position.x - rect.width/2}px,
-               ${pBody.position.y - rect.height/2}px)
-     rotate(${pBody.angle}rad)`;
-
-  // --- resize physics body based on text ---
-  const newRect = pEl.getBoundingClientRect();
-  pBody.bounds.max.x = pBody.position.x + newRect.width/2;
-  pBody.bounds.max.y = pBody.position.y + newRect.height/2;
-  pBody.bounds.min.x = pBody.position.x - newRect.width/2;
-  pBody.bounds.min.y = pBody.position.y - newRect.height/2;
-
-  // approximate resizing (simple version)
-  Body.scale(pBody, newRect.width / (pBody.bounds.max.x - pBody.bounds.min.x || 1),
-                    newRect.height / (pBody.bounds.max.y - pBody.bounds.min.y || 1));
-
-  // --- cursor DOM follows physics (optional; img is commented out in markup) ---
-  const cursor = document.getElementById("cursor");
-  if (cursor) {
-    cursor.style.transform =
-      `translate(${cursorBody.position.x - 16}px,
-                 ${cursorBody.position.y - 16}px)`;
-  }
-
-  requestAnimationFrame(update);
-}
-update();
-
-// mouse -> cursor body
-document.addEventListener("mousemove", (e) => {
-  Body.setPosition(cursorBody, { x: e.clientX, y: e.clientY });
-});
-
-// keep inside screen resize safe
-window.addEventListener("resize", () => {
-  Body.setPosition(ground, {
-    x: window.innerWidth / 2,
-    y: window.innerHeight + 50
-  });
-});
-</script>
+<script src="home.js"></script>
 
 </body>
 </html>

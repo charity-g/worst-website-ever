@@ -10,14 +10,7 @@ body {
 }
 
 p {
-    position: absolute;
-    padding: 12px;
-    background: white;
-    border-radius: 6px;
-    min-width: 120px;
-    font-family: sans-serif;
-    cursor: text;
-    user-select: text;
+    color:aliceblue
 }
 
 .debug {
