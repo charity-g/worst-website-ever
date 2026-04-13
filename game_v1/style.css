@@ -9,10 +9,17 @@ body {
     background: #111;
 }
 
+.max-600-width {
+  max-width: 600px;
+}
+
 .p-tag-physics {
     color: aliceblue;
     line-height: 1.45;
     margin: 0;
+
+    width: fit-content;
+    display: inline-block;
 }
 
 .hx-tag-physics {
@@ -26,6 +33,9 @@ body {
 h1.hx-tag-physics {
     font-size: clamp(1.5rem, 4vw, 2.25rem);
     letter-spacing: -0.02em;
+    
+    font-family: "Press Start 2P", monospace;
+    font-size: 48px; /* “extra large” */
 }
 
 h2.hx-tag-physics {
