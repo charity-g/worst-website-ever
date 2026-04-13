@@ -7,6 +7,13 @@ body {
     margin: 0;
     overflow: hidden;
     background: #111;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 1rem;
+    min-height: 100vh;
+    box-sizing: border-box;
 }
 
 .max-600-width {
@@ -33,9 +40,14 @@ body {
 h1.hx-tag-physics {
     font-size: clamp(1.5rem, 4vw, 2.25rem);
     letter-spacing: -0.02em;
-    
     font-family: "Press Start 2P", monospace;
     font-size: 48px; /* “extra large” */
+}
+
+/* No Matter body until pointer enters; stays in normal flow for first paint */
+h1.hx-tag-physics.hx-tag-physics-deferred {
+    cursor: pointer;
+    order: 999;
 }
 
 h2.hx-tag-physics {
