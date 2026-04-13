@@ -1,0 +1,27 @@
+html {
+    cursor: url(../assets/gamecursor.png), auto;
+}
+
+
+body {
+    margin: 0;
+    overflow: hidden;
+    background: #111;
+}
+
+p {
+    position: absolute;
+    padding: 12px;
+    background: white;
+    border-radius: 6px;
+    min-width: 120px;
+    font-family: sans-serif;
+    cursor: text;
+    user-select: text;
+}
+
+.debug {
+    position: absolute;
+    border: 2px dashed cyan;
+    pointer-events: none;
+}
