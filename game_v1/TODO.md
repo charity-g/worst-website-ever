@@ -11,4 +11,22 @@
 
 - considering how episodes progress on the timeline
 
-- deploy how to deploy vanilla js css and html on github.io free site!! 
+- deploy how to deploy vanilla js css and html on github.io free site? or on itch.io 
+
+
+i'm trying to add KAPLAY to make this a mouse platformer game, as in, the plaform runs at the user's mouse, and the user must manouever the mouse around. The platform instead of being traditional objects, are website elements, such as H1 tags, p tags etc. 
+
+- is adding KAPLAY the best library to do so? 
+- how to I maintain player mouse state, ie: number of hearts, and how can i show the player's mouse breaking as the player bups into objects and loses hearts  
+
+
+
+Title page:
+- 
+- NOT MOBILE compatible becuase requires a mouse. On mobile, it would have to be adjusted to simulate a mouse click.
+
+First episode:
+- old website where website appears to be scrolling vertically instead of horizontally (but really the platform objects are just moving from bottom of the page up to the top of the page)
+- basically old website
+
+=> after you pass a certain level, you get stopped in the "vertical scroll"
