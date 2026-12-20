@@ -33,6 +33,8 @@ const state = {
   awake: false,   // true after the first mouse move
   dead: false,
   invuln: START_GRACE,
+  paused: false,  // settings menu open
+  deaths: 0,      // times the mouse has been destroyed (persisted)
   target: { x: 0, y: 0 }, // real mouse, CSS px
 };
 
@@ -67,13 +69,51 @@ const player = k.add([
   { draw: drawPlayer },
 ]);
 
+// ---------- saved game state ----------
+// Stored in localStorage so progress survives leaving for the home page and coming back.
+const SAVE_KEY = "worstWebsite.episode1";
+const HOME_URL = "index.html";
+
+function loadSave() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(SAVE_KEY) || "null");
+    const deaths = Number(raw && raw.deaths);
+    const hp = Number(raw && raw.hp);
+    return {
+      deaths: Number.isFinite(deaths) && deaths >= 0 ? Math.floor(deaths) : 0,
+      hp: Number.isFinite(hp) && hp >= 1 ? Math.min(Math.floor(hp), MAX_HP) : MAX_HP,
+    };
+  } catch (e) {
+    return { deaths: 0, hp: MAX_HP }; // storage blocked or corrupt: start fresh
+  }
+}
+
+function saveGame() {
+  try {
+    localStorage.setItem(
+      SAVE_KEY,
+      JSON.stringify({
+        deaths: state.deaths,
+        hp: state.dead ? MAX_HP : player.hp(), // a dead mouse comes back at full health
+        savedAt: Date.now(),
+      })
+    );
+  } catch (e) {
+    // storage unavailable: the game still works, it just won't remember
+  }
+}
+
+const saved = loadSave();
+state.deaths = saved.deaths;
+player.setHP(saved.hp);
+
 function damageLevel() {
   // 0 = intact ... 3 = about to shatter
   return Math.min(3, Math.max(0, Math.ceil((1 - player.hp() / MAX_HP) * 3)));
 }
 
 function drawPlayer() {
-  if (!state.awake || state.dead) return;
+  if (!state.awake || state.dead || state.paused) return;
   // blink while invulnerable
   if (state.invuln > 0 && Math.floor(state.invuln * 14) % 2 === 0) return;
 
@@ -123,6 +163,16 @@ const hud = document.getElementById("hud");
 const overlay = document.getElementById("game-over");
 const retryBtn = document.getElementById("retry");
 
+const deathsEl = document.getElementById("deaths");
+const settingsBtn = document.getElementById("settings-btn");
+const settingsPanel = document.getElementById("settings-panel");
+const resumeBtn = document.getElementById("settings-resume");
+const exitBtn = document.getElementById("settings-exit");
+
+function renderDeaths() {
+  deathsEl.textContent = `Cursor deaths: ${state.deaths}`;
+}
+
 function renderHearts(justLostIndex = -1) {
   hud.innerHTML = "";
   for (let i = 0; i < MAX_HP; i++) {
@@ -137,22 +187,26 @@ function renderHearts(justLostIndex = -1) {
 
 // ---------- damage ----------
 player.onCollideUpdate("platform", () => {
-  if (!state.awake || state.dead || state.invuln > 0) return;
+  if (!state.awake || state.dead || state.paused || state.invuln > 0) return;
   player.hurt(1);
 });
 
 player.onHurt(() => {
   state.invuln = IFRAME_SECONDS;
   renderHearts(Math.max(player.hp(), 0));
-  k.shake(4);
-  burst(4, 260);
+  k.shake(3);
+  burst(8, 260);
+  saveGame();
 });
 
 player.onDeath(() => {
   state.dead = true;
+  state.deaths += 1;
+  renderDeaths();
   burst(28, 480); // the mouse shatters
   document.documentElement.classList.add("game-over"); // brings the normal cursor back
   overlay.hidden = false;
+  saveGame();
 });
 
 retryBtn.addEventListener("click", () => {
@@ -163,7 +217,25 @@ retryBtn.addEventListener("click", () => {
   overlay.hidden = true;
   document.documentElement.classList.remove("game-over");
   renderHearts();
+  saveGame();
 });
+
+// ---------- settings menu ----------
+function setPaused(paused) {
+  state.paused = paused;
+  settingsPanel.hidden = !paused;
+  settingsBtn.setAttribute("aria-expanded", String(paused));
+  // show the normal cursor while the menu is open
+  document.documentElement.classList.toggle("menu-open", paused);
+}
+
+settingsBtn.addEventListener("click", () => setPaused(!state.paused));
+resumeBtn.addEventListener("click", () => setPaused(false));
+exitBtn.addEventListener("click", () => {
+  saveGame();
+  window.location.href = HOME_URL;
+});
+window.addEventListener("pagehide", saveGame); // also covers closing the tab or the back button
 
 // ---------- DOM element -> KAPLAY hitbox mirroring ----------
 /** @type {Map<Element, any>} */
@@ -226,3 +298,4 @@ k.onUpdate(() => {
 });
 
 renderHearts();
+renderDeaths();
