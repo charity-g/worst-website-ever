@@ -186,8 +186,19 @@ function renderHearts(justLostIndex = -1) {
 }
 
 // ---------- damage ----------
-player.onCollideUpdate("platform", () => {
+// A paragraph the user is carrying (or let go of a moment ago) is harmless:
+// the cursor is always on top of whatever you're holding.
+const RELEASE_GRACE_MS = 700;
+function isCarried(platform) {
+  const held = window.heldItem; // set by episode_1.js
+  if (!held || !platform.el) return false;
+  if (platform.el === held.el) return true;
+  return platform.el === held.lastEl && performance.now() - held.releasedAt < RELEASE_GRACE_MS;
+}
+
+player.onCollideUpdate("platform", (platform) => {
   if (!state.awake || state.dead || state.paused || state.invuln > 0) return;
+  if (isCarried(platform)) return;
   player.hurt(1);
 });
 
@@ -261,6 +272,7 @@ function syncPlatforms() {
         k.opacity(0), // the real element is the visual
         "platform",
         {
+          el, // lets collision code know which DOM element this hitbox belongs to
           draw() {
             if (!DEBUG_HITBOXES) return;
             k.drawRect({

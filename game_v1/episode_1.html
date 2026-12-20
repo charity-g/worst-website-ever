@@ -5,7 +5,12 @@
   <title>DOM Physics Prototype</title>
   <link rel="stylesheet" href="style.css">
   <style>
+    p {
+      color: #ffff;
+    }
+
     .p_block {
+      color: #111;
       position: absolute;
       padding: 12px;
       background: white;
@@ -14,6 +19,12 @@
       font-family: sans-serif;
       cursor: text;
       user-select: text;
+    }
+
+    /* Paragraphs the user can pick up and throw (physics body added in episode_1.js) */
+    p.userSelectable {
+      max-width: 260px;
+      user-select: none;
     }
 
     /* The KAPLAY mouse sprite replaces the real cursor (restored on game over) */
@@ -144,12 +155,9 @@
 </head>
 <body>
 
-<!-- <p id="block" class="p_block" contenteditable="true">Edit Me</p> -->
-<!-- <flex box></flex> -->
-<p class="p_block">Breakable</p>
-
-<!-- <img id="cursor" src="../assets/gamecursor_1.png" /> -->
-
+<p id="block" class="p_block" contenteditable="true">breakable</p>
+<p class="userSelectable">Pick me up and throw me around. Click and hold to grab.</p>
+<!-- <img id="cursor" src="../assets/gamecursor.png" /> -->
 
 <canvas id="game"></canvas>
 <div id="hud" data-no-platform aria-label="Lives"></div>

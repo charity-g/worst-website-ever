@@ -1,8 +1,11 @@
-
-const { Engine, Bodies, Body, World, Mouse, MouseConstraint } = Matter;
+const { Engine, Bodies, Body, World, Mouse, MouseConstraint, Events } = Matter;
 
 const engine = Engine.create();
 const world = engine.world;
+
+// No gravity: things float where they are instead of falling to the floor.
+// (Set to 1 for normal gravity, or a small number like 0.2 for a moon-like pull.)
+engine.gravity.y = 0;
 
 const BOUNDS_THICK = 60;
 
@@ -32,20 +35,72 @@ const pBody = Bodies.rectangle(200, 50, 150, 60, {
   restitution: 0.3,
   friction: 0.4
 });
+pBody.domEl = pEl; // lets the drag events below know which element this body is
 
 World.add(world, pBody);
 
 // Mouse cursor physics object (invisible body, DOM follows)
-const cursorBody = Bodies.circle(100, 100, 16, { isStatic: true });
+// Own collision category so the mouse can't "pick up" the cursor body itself.
+const cursorBody = Bodies.circle(100, 100, 16, {
+  isStatic: true,
+  collisionFilter: { category: 0x0002, mask: 0xFFFFFFFF, group: 0 },
+});
 World.add(world, cursorBody);
 
 // Mouse control
 const mouse = Mouse.create(document.body);
 const mouseConstraint = MouseConstraint.create(engine, {
   mouse,
-  constraint: { stiffness: 0.2 }
+  constraint: { stiffness: 0.2 },
+  // may only grab category 1 (paragraphs), never the cursor body (category 2)
+  collisionFilter: { category: 0x0001, mask: 0x0001, group: 0 },
 });
 World.add(world, mouseConstraint);
+
+// What the user is carrying right now. game.js reads this so a paragraph you're
+// holding (or just let go of) doesn't hurt the player.
+window.heldItem = { el: null, lastEl: null, releasedAt: 0 };
+Events.on(mouseConstraint, "startdrag", (e) => {
+  window.heldItem.el = e.body.domEl || null;
+});
+Events.on(mouseConstraint, "enddrag", () => {
+  const held = window.heldItem;
+  held.lastEl = held.el;
+  held.el = null;
+  held.releasedAt = performance.now();
+});
+
+// Every <p class="userSelectable"> becomes a physics body the mouse can pick up and throw.
+/** @type {{ el: HTMLElement, body: Matter.Body }[]} */
+const selectablePairs = [];
+document.querySelectorAll("p.userSelectable").forEach((el, i) => {
+  const r = el.getBoundingClientRect();
+  const w = Math.max(Math.ceil(r.width), 1);
+  const h = Math.max(Math.ceil(r.height), 1);
+
+  // Pin the element to the top-left corner so the transform in update() is its true position.
+  // (Otherwise the flex layout on <body> adds its own offset on top of the transform.)
+  Object.assign(el.style, {
+    position: "absolute",
+    left: "0",
+    top: "0",
+    width: `${w}px`,
+    height: `${h}px`,
+    boxSizing: "border-box",
+    transformOrigin: "center center",
+  });
+
+  // Drop each one in from the top, spread across the screen
+  const x = window.innerWidth * (0.35 + 0.15 * (i % 4));
+  const body = Bodies.rectangle(x, 120, w, h, {
+    restitution: 0.3,
+    friction: 0.4,
+    frictionAir: 0.02,
+  });
+  body.domEl = el;
+  World.add(world, body);
+  selectablePairs.push({ el, body });
+});
 
 // Sync loop
 function update() {
@@ -74,6 +129,12 @@ function update() {
   // approximate resizing (simple version)
   Body.scale(pBody, newRect.width / (pBody.bounds.max.x - pBody.bounds.min.x || 1),
                     newRect.height / (pBody.bounds.max.y - pBody.bounds.min.y || 1));
+
+  // --- sync user-selectable paragraphs ---
+  selectablePairs.forEach(({ el, body }) => {
+    el.style.transform =
+      `translate(${body.position.x - el.offsetWidth / 2}px, ${body.position.y - el.offsetHeight / 2}px) rotate(${body.angle}rad)`;
+  });
 
   // --- cursor DOM follows physics (optional; img is commented out in markup) ---
   const cursor = document.getElementById("cursor");

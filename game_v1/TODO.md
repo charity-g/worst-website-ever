@@ -25,7 +25,10 @@ Title page:
 - 
 - NOT MOBILE compatible becuase requires a mouse. On mobile, it would have to be adjusted to simulate a mouse click.
 
-First episode:
+First ep - tutorial
+- 
+
+Second episode:
 - old website where website appears to be scrolling vertically instead of horizontally (but really the platform objects are just moving from bottom of the page up to the top of the page)
 - basically old website
 
