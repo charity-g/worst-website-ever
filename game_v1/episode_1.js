@@ -1,97 +1,102 @@
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="UTF-8" />
-  <title>DOM Physics Prototype</title>
-  <link rel="stylesheet" href="style.css">
-  <style>
-    p {
-      position: absolute;
-      padding: 12px;
-      background: white;
-      border-radius: 6px;
-      min-width: 120px;
-      font-family: sans-serif;
-      cursor: text;
-      user-select: text;
-    }
 
-    /* The KAPLAY mouse sprite replaces the real cursor (restored on game over) */
-    * { cursor: none !important; }
-    html.game-over * { cursor: auto !important; }
+const { Engine, Bodies, Body, World, Mouse, MouseConstraint } = Matter;
 
-    /* Transparent, click-through KAPLAY canvas over the whole page.
-       !important so it wins over any inline size KAPLAY sets. */
-    #game {
-      position: fixed !important;
-      inset: 0;
-      width: 100vw !important;
-      height: 100vh !important;
-      pointer-events: none;
-      z-index: 9999;
-    }
+const engine = Engine.create();
+const world = engine.world;
 
-    #hud {
-      position: fixed;
-      top: 12px;
-      left: 16px;
-      z-index: 10000;
-      display: flex;
-      gap: 6px;
-      font-size: 32px;
-      line-height: 1;
-      pointer-events: none;
-    }
-    .heart { color: #ff4d6d; transition: color 0.2s; }
-    .heart.lost { color: #3a3a3a; }
-    .heart.just-lost { animation: heart-pop 0.4s ease-out; }
-    @keyframes heart-pop {
-      0%   { transform: scale(1.6) rotate(-12deg); color: #fff; }
-      100% { transform: scale(1)   rotate(0);      color: #3a3a3a; }
-    }
+const BOUNDS_THICK = 60;
 
-    #game-over {
-      position: fixed;
-      inset: 0;
-      z-index: 10001;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 16px;
-      background: rgba(0, 0, 0, 0.6);
-      color: #fff;
-      font-family: "Press Start 2P", monospace, sans-serif;
-      text-align: center;
-    }
-    #game-over[hidden] { display: none; }
-    #game-over button {
-      padding: 10px 18px;
-      font: inherit;
-      font-size: 14px;
-      border: 0;
-      border-radius: 8px;
-      background: #3d5a80;
-      color: #fff;
-    }
-  </style>
-</head>
-<body>
+/** @typedef {{ ground: Matter.Body, leftWall: Matter.Body, rightWall: Matter.Body, topWall: Matter.Body }} BoundsSet */
 
-<p id="block" contenteditable="true">Edit me</p>
-<!-- <img id="cursor" src="../assets/gamecursor.png" /> -->
+/** @returns {BoundsSet} */
+function createBounds() {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const t = BOUNDS_THICK;
+  return {
+    ground: Bodies.rectangle(w / 2, h + t / 2, w, t, { isStatic: true }),
+    leftWall: Bodies.rectangle(-t / 2, h / 2, t, h + t * 4, { isStatic: true }),
+    rightWall: Bodies.rectangle(w + t / 2, h / 2, t, h + t * 4, { isStatic: true }),
+    topWall: Bodies.rectangle(w / 2, -t / 2, w + t * 4, t, { isStatic: true }),
+  };
+}
 
-<canvas id="game"></canvas>
-<div id="hud" data-no-platform aria-label="Lives"></div>
-<div id="game-over" data-no-platform hidden>
-  <h2>Your mouse is dead.</h2>
-  <button id="retry" type="button">Try again</button>
-</div>
+/** @type {BoundsSet} */
+let bounds = createBounds();
+World.add(world, Object.values(bounds));
 
-<script src="https://cdn.jsdelivr.net/npm/matter-js@0.19.0/build/matter.min.js"></script>
-<script src="episode_1.js"></script>
-<script src="https://unpkg.com/kaplay@3001.0.19/dist/kaplay.js"></script>
-<script src="game.js"></script>
+// Paragraph physics body
+const pEl = document.getElementById("block");
 
-</body>
-</html>
+const pBody = Bodies.rectangle(200, 50, 150, 60, {
+  restitution: 0.3,
+  friction: 0.4
+});
+
+World.add(world, pBody);
+
+// Mouse cursor physics object (invisible body, DOM follows)
+const cursorBody = Bodies.circle(100, 100, 16, { isStatic: true });
+World.add(world, cursorBody);
+
+// Mouse control
+const mouse = Mouse.create(document.body);
+const mouseConstraint = MouseConstraint.create(engine, {
+  mouse,
+  constraint: { stiffness: 0.2 }
+});
+World.add(world, mouseConstraint);
+
+// Sync loop
+function update() {
+  Engine.update(engine);
+
+  // --- sync paragraph ---
+  const rect = pEl.getBoundingClientRect();
+
+  Body.setPosition(pBody, {
+    x: pBody.position.x,
+    y: pBody.position.y
+  });
+
+  pEl.style.transform =
+    `translate(${pBody.position.x - rect.width/2}px,
+               ${pBody.position.y - rect.height/2}px)
+     rotate(${pBody.angle}rad)`;
+
+  // --- resize physics body based on text ---
+  const newRect = pEl.getBoundingClientRect();
+  pBody.bounds.max.x = pBody.position.x + newRect.width/2;
+  pBody.bounds.max.y = pBody.position.y + newRect.height/2;
+  pBody.bounds.min.x = pBody.position.x - newRect.width/2;
+  pBody.bounds.min.y = pBody.position.y - newRect.height/2;
+
+  // approximate resizing (simple version)
+  Body.scale(pBody, newRect.width / (pBody.bounds.max.x - pBody.bounds.min.x || 1),
+                    newRect.height / (pBody.bounds.max.y - pBody.bounds.min.y || 1));
+
+  // --- cursor DOM follows physics (optional; img is commented out in markup) ---
+  const cursor = document.getElementById("cursor");
+  if (cursor) {
+    cursor.style.transform =
+      `translate(${cursorBody.position.x - 16}px,
+                 ${cursorBody.position.y - 16}px)`;
+  }
+
+  requestAnimationFrame(update);
+}
+update();
+
+// mouse -> cursor body
+document.addEventListener("mousemove", (e) => {
+  Body.setPosition(cursorBody, { x: e.clientX, y: e.clientY });
+});
+
+// Rebuild viewport walls so the world stays inside the screen
+window.addEventListener("resize", () => {
+  Object.values(bounds).forEach((b) => {
+    World.remove(world, b);
+  });
+  bounds = createBounds();
+  World.add(world, Object.values(bounds));
+});
