@@ -144,8 +144,8 @@ player.onCollideUpdate("platform", () => {
 player.onHurt(() => {
   state.invuln = IFRAME_SECONDS;
   renderHearts(Math.max(player.hp(), 0));
-  k.shake(10);
-  burst(8, 260);
+  k.shake(4);
+  burst(4, 260);
 });
 
 player.onDeath(() => {
