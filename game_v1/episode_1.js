@@ -29,7 +29,7 @@ let bounds = createBounds();
 World.add(world, Object.values(bounds));
 
 // Paragraph physics body
-const pEl = document.getElementById("block");
+const pEl = document.getElementById("gameobj1");
 
 const pBody = Bodies.rectangle(200, 50, 150, 60, {
   restitution: 0.3,
@@ -71,15 +71,28 @@ Events.on(mouseConstraint, "enddrag", () => {
 });
 
 // Every <p class="userSelectable"> becomes a physics body the mouse can pick up and throw.
+// ---------- episode 1 state ----------
+const EPISODE_KEY = "worstWebsite.episode1.world";
+
+function loadEpisode() {
+  try {
+    return { unlocked: [], ...JSON.parse(localStorage.getItem(EPISODE_KEY)) };
+  } catch (e) {
+    return { unlocked: [] };
+  }
+}
+const episode = loadEpisode();
+
 /** @type {{ el: HTMLElement, body: Matter.Body }[]} */
 const selectablePairs = [];
-document.querySelectorAll("p.userSelectable").forEach((el, i) => {
+
+function spawnSelectable(el) {
+  if (selectablePairs.some((pair) => pair.el === el)) return; // already in the world
+  el.hidden = false; // must be visible before measuring
+
   const r = el.getBoundingClientRect();
   const w = Math.max(Math.ceil(r.width), 1);
   const h = Math.max(Math.ceil(r.height), 1);
-
-  // Pin the element to the top-left corner so the transform in update() is its true position.
-  // (Otherwise the flex layout on <body> adds its own offset on top of the transform.)
   Object.assign(el.style, {
     position: "absolute",
     left: "0",
@@ -90,8 +103,7 @@ document.querySelectorAll("p.userSelectable").forEach((el, i) => {
     transformOrigin: "center center",
   });
 
-  // Drop each one in from the top, spread across the screen
-  const x = window.innerWidth * (0.35 + 0.15 * (i % 4));
+  const x = window.innerWidth * (0.35 + 0.15 * (selectablePairs.length % 4));
   const body = Bodies.rectangle(x, 120, w, h, {
     restitution: 0.3,
     friction: 0.4,
@@ -100,6 +112,24 @@ document.querySelectorAll("p.userSelectable").forEach((el, i) => {
   body.domEl = el;
   World.add(world, body);
   selectablePairs.push({ el, body });
+}
+
+window.unlockObject = (id) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  if (!episode.unlocked.includes(id)) episode.unlocked.push(id);
+  try {
+    localStorage.setItem(EPISODE_KEY, JSON.stringify(episode));
+  } catch (e) {
+    // storage unavailable: unlocks last until the page is left
+  }
+  spawnSelectable(el);
+};
+
+// On load, spawn everything that isn't locked
+document.querySelectorAll("p.userSelectable").forEach((el) => {
+  if (el.hidden && !episode.unlocked.includes(el.id)) return;
+  spawnSelectable(el);
 });
 
 // Sync loop
@@ -160,4 +190,8 @@ window.addEventListener("resize", () => {
   });
   bounds = createBounds();
   World.add(world, Object.values(bounds));
+});
+
+window.addEventListener("mousedeath", () => {
+  window.unlockObject("gameobj2");
 });

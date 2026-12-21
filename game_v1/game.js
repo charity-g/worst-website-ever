@@ -217,6 +217,7 @@ player.onDeath(() => {
   burst(28, 480); // the mouse shatters
   document.documentElement.classList.add("game-over"); // brings the normal cursor back
   overlay.hidden = false;
+  window.dispatchEvent(new CustomEvent("mousedeath", { detail: { deaths: state.deaths } }));
   saveGame();
 });
 
