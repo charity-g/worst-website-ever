@@ -46,6 +46,7 @@ World.add(world, pBody);
 // Own collision category so the mouse can't "pick up" the cursor body itself.
 const cursorBody = Bodies.circle(100, 100, 16, {
   isStatic: true,
+  isSensor: true, // detects contact but never pushes anything
   collisionFilter: { category: 0x0002, mask: 0xFFFFFFFF, group: 0 },
 });
 World.add(world, cursorBody);
