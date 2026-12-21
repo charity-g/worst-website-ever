@@ -30,13 +30,16 @@ World.add(world, Object.values(bounds));
 
 // Paragraph physics body
 const pEl = document.getElementById("gameobj1");
+Object.assign(pEl.style, { left: "0", top: "0" });
+let pW = pEl.offsetWidth;
+let pH = pEl.offsetHeight;
 
-const pBody = Bodies.rectangle(200, 50, 150, 60, {
+const pBody = Bodies.rectangle(200, 100, pW, pH, {
   restitution: 0.3,
-  friction: 0.4
+  friction: 0.4,
+  frictionAir: 0.02,
 });
-pBody.domEl = pEl; // lets the drag events below know which element this body is
-
+pBody.domEl = pEl;
 World.add(world, pBody);
 
 // Mouse cursor physics object (invisible body, DOM follows)
@@ -137,28 +140,21 @@ function update() {
   Engine.update(engine);
 
   // --- sync paragraph ---
-  const rect = pEl.getBoundingClientRect();
-
-  Body.setPosition(pBody, {
-    x: pBody.position.x,
-    y: pBody.position.y
-  });
-
-  pEl.style.transform =
-    `translate(${pBody.position.x - rect.width/2}px,
-               ${pBody.position.y - rect.height/2}px)
-     rotate(${pBody.angle}rad)`;
-
-  // --- resize physics body based on text ---
-  const newRect = pEl.getBoundingClientRect();
-  pBody.bounds.max.x = pBody.position.x + newRect.width/2;
-  pBody.bounds.max.y = pBody.position.y + newRect.height/2;
-  pBody.bounds.min.x = pBody.position.x - newRect.width/2;
-  pBody.bounds.min.y = pBody.position.y - newRect.height/2;
-
-  // approximate resizing (simple version)
-  Body.scale(pBody, newRect.width / (pBody.bounds.max.x - pBody.bounds.min.x || 1),
-                    newRect.height / (pBody.bounds.max.y - pBody.bounds.min.y || 1));
+    // --- sync paragraph (resizes the body as you type) ---
+  const w = pEl.offsetWidth;
+  const h = pEl.offsetHeight;
+  if (w && h) { // both are 0 once it's broken
+    if (w !== pW || h !== pH) {
+      const angle = pBody.angle;
+      Body.setAngle(pBody, 0);
+      Body.scale(pBody, w / pW, h / pH);
+      Body.setAngle(pBody, angle);
+      pW = w;
+      pH = h;
+    }
+    pEl.style.transform =
+      `translate(${pBody.position.x - w / 2}px, ${pBody.position.y - h / 2}px) rotate(${pBody.angle}rad)`;
+  }
 
   // --- sync user-selectable paragraphs ---
   selectablePairs.forEach(({ el, body }) => {
@@ -195,3 +191,45 @@ window.addEventListener("resize", () => {
 window.addEventListener("mousedeath", () => {
   window.unlockObject("gameobj2");
 });
+
+// ---------- object vs object ----------
+episode.broken ??= [];
+
+function breakObject(body) {
+  const el = body.domEl;
+  el.hidden = true; // game.js then drops its hitbox too
+  World.remove(world, body);
+  if (mouseConstraint.body === body) { // let go if you're holding it
+    mouseConstraint.body = null;
+    mouseConstraint.constraint.bodyB = null;
+  }
+  if (!episode.broken.includes(el.id)) episode.broken.push(el.id);
+  try {
+    localStorage.setItem(EPISODE_KEY, JSON.stringify(episode));
+  } catch (e) {}
+}
+
+// "when `hitter` strikes `target` at least this fast, do this"
+const RULES = [
+  { hitter: "gameobj2", target: "gameobj1", minSpeed: 4, effect: breakObject },
+];
+
+Events.on(mouseConstraint.body ? mouseConstraint : engine, "collisionStart", (event) => {
+  event.pairs.forEach(({ bodyA, bodyB }) => {
+    const speed = Math.hypot(
+      bodyA.velocity.x - bodyB.velocity.x,
+      bodyA.velocity.y - bodyB.velocity.y
+    );
+    // check both orders, since Matter doesn't say which one did the hitting
+    [[bodyA, bodyB], [bodyB, bodyA]].forEach(([a, b]) => {
+      RULES.forEach((rule) => {
+        if (a.domEl?.id !== rule.hitter || b.domEl?.id !== rule.target) return;
+        if (b.domEl.hidden || speed < rule.minSpeed) return;
+        rule.effect(b, a);
+      });
+    });
+  });
+});
+
+// stay broken after a reload
+if (episode.broken.includes("gameobj1")) breakObject(pBody);
