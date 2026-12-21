@@ -136,9 +136,24 @@ document.querySelectorAll("p.userSelectable").forEach((el) => {
   spawnSelectable(el);
 });
 
+// Force a body back inside the window, bouncing off the edge it crossed
+function keepInside(body) {
+  const { min, max } = Matter.Bounds.create(body.vertices); // accounts for rotation
+  const dx = min.x < 0 ? -min.x : Math.min(window.innerWidth - max.x, 0);
+  const dy = min.y < 0 ? -min.y : Math.min(window.innerHeight - max.y, 0);
+  if (!dx && !dy) return;
+
+  Body.setPosition(body, { x: body.position.x + dx, y: body.position.y + dy });
+  Body.setVelocity(body, {
+    x: dx ? -body.velocity.x * 0.5 : body.velocity.x, // 0.5 = bounciness
+    y: dy ? -body.velocity.y * 0.5 : body.velocity.y,
+  });
+}
+
 // Sync loop
 function update() {
   Engine.update(engine);
+  world.bodies.filter((b) => !b.isStatic).forEach(keepInside);
 
   // --- sync paragraph ---
     // --- sync paragraph (resizes the body as you type) ---
