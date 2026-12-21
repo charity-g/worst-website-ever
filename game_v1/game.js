@@ -196,10 +196,19 @@ function isCarried(platform) {
   return platform.el === held.lastEl && performance.now() - held.releasedAt < RELEASE_GRACE_MS;
 }
 
+// How much HP an element takes. 0 = harmless.
+function damageFor(el) {
+  const value = window.damageRule?.(el) ?? el.dataset.damage ?? 1;
+  const amount = Number(value);
+  return Number.isFinite(amount) && amount > 0 ? amount : 0;
+}
+
 player.onCollideUpdate("platform", (platform) => {
   if (!state.awake || state.dead || state.paused || state.invuln > 0) return;
   if (isCarried(platform)) return;
-  player.hurt(1);
+  const amount = damageFor(platform.el);
+  if (amount === 0) return;
+  player.hurt(amount);
 });
 
 player.onHurt(() => {

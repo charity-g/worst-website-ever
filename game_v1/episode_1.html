@@ -9,6 +9,10 @@
       color: #ffff;
     }
 
+    #gameobj2 {
+      max-width: 30%;
+    }
+
     .p_block {
       color: #111;
       position: absolute;
@@ -156,7 +160,7 @@
 <body>
   
 <p id="gameobj1" class="p_block" contenteditable="true">breakable</p>
-<p id="gameobj2" class="userSelectable" hidden>Pick me up and throw me around. Click and hold to grab.</p>
+<p id="gameobj2" class="userSelectable" data-damage="0" hidden> Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. I am movable.</p>
 <!-- <img id="cursor" src="../assets/gamecursor.png" /> -->
 
 <canvas id="game"></canvas>
