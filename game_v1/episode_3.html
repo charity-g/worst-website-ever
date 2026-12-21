@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>The Birth of the World Wide Web</title><style>
+/* Retro web: intentionally inspired by mid-to-late 1990s homepages. */
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; padding: 18px; background-color: #008080; background-image: repeating-linear-gradient(45deg, transparent 0 3px, #006b6b 3px 4px); color: #000; font: 17px/1.5 "Times New Roman", serif; }
+a:link { color: #0000ee; } a:visited { color: #800080; } a:hover { color: #d00000; background: #ffff99; } a:focus-visible { outline: 2px dashed red; } a:active { color: red; }
+.shell { max-width: 1000px; margin: auto; background: #c0c0c0; border: 5px ridge #eee; box-shadow: 6px 6px #004747; }
+.titlebar { background: #000080; color: white; padding: 5px 10px; font: bold 14px Arial,sans-serif; letter-spacing: 1px; }
+.titlebar span { float: right; }
+header { text-align: center; padding: 20px; background: #ffffe8; border-bottom: 4px groove #aaa; }
+header img { width: 240px; max-width: 100%; image-rendering: pixelated; border: 3px ridge silver; }
+h1 { font-size: 32px; color: navy; line-height: 1.15; text-shadow: 1px 1px #aaa; margin: 12px 0; }
+header p { max-width: 720px; margin: auto; }
+.strip { background: #ffff00; text-align: center; font: bold 12px/2 monospace; border-block: 2px solid black; letter-spacing: 2px; }
+.layout { display: grid; grid-template-columns: 215px minmax(0,1fr); align-items: start; }
+nav { padding: 12px; font: 14px/1.5 Arial,sans-serif; }
+nav h2 { font-size: 16px; background: navy; color: white; padding: 5px; margin: 0; }
+nav ul { padding: 0; list-style: none; margin: 8px 0 20px; }
+nav li { margin: 5px 0; }
+nav li a { display: block; background: #ddd; border: 3px outset #eee; padding: 6px; font-weight: bold; }
+nav li a:active { border-style: inset; }
+nav img { width: 100%; image-rendering: pixelated; border: 3px inset silver; }
+.badges { display: flex; flex-wrap: wrap; gap: 5px; margin-top: 12px; }
+.badges span { background: black; color: #00ff00; border: 2px outset silver; padding: 4px; font: bold 11px monospace; }
+main { background: white; border: 3px inset #ddd; padding: 18px 24px; min-width: 0; }
+main h2 { clear: both; color: navy; background: #e5e5ff; border-top: 3px double navy; border-bottom: 1px solid navy; padding: 7px; font-size: 23px; margin: 28px 0 12px; line-height: 1.2; }
+main h2:first-child { margin-top: 0; }
+h3 { color: #800000; font-size: 19px; border-bottom: 1px dotted #800000; }
+p { margin: 12px 0; } main p { text-align: left; }
+main ul { list-style-type: square; } main li::marker { color: #008080; }
+figure { margin: 15px auto; text-align: center; background: #eee; border: 3px ridge silver; padding: 8px; max-width: 440px; }
+figure img { display: block; width: 100%; min-height: 80px; object-fit: contain; background: #ddd; }
+figcaption { font: 12px Arial,sans-serif; padding-top: 6px; overflow-wrap: anywhere; }
+.source-icon { font: 11px Arial,sans-serif; } .source-icon img { vertical-align: middle; }
+blockquote { background: #ffffcc; border: 2px dashed #808000; padding: 8px 18px; margin: 16px 10px; font-size: 22px; font-style: italic; }
+table { width: 100%; border: 3px outset silver; border-spacing: 3px; background: #c0c0c0; font-size: 15px; }
+th,td { border: 1px inset #aaa; padding: 7px; text-align: left; } th { background: navy; color: white; } td { background: #fff; } tr:nth-child(even) td { background: #ffffe8; }
+pre { background: #000; color: #00ff00; border: 4px inset silver; padding: 14px; overflow: auto; font: 13px/1.5 "Courier New",monospace; tab-size: 4; }
+footer { text-align: center; padding: 15px; font: 13px Arial,sans-serif; border-top: 4px groove silver; }
+hr { border: 0; height: 5px; background: linear-gradient(to right, red, yellow, lime, cyan, blue, magenta); }
+::selection { background: navy; color: white; }
+@media(max-width: 650px) { body { padding: 5px; } .layout { grid-template-columns: 1fr; } nav img { display: none; } main { padding: 12px; } h1 { font-size: 25px; } table { font-size: 12px; } th,td { padding: 3px; } }
+@media(prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+</style></head><body id="top"><div class="shell"><div class="titlebar">WORLD WIDE WEB — Episode 02 <span>[_] [□] [×]</span></div><header><img src="data:image/png;base64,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" alt="Pixel art globe connected to four computers"><h1><strong>The Birth of the World Wide Web: How Humanity Entered the Digital Age</strong></h1><p><em>From a modest experiment at a European physics laboratory to a revolutionary global information network, the story of the early Web is one of scientific curiosity, technological innovation, collaboration and extraordinary ambition.</em></p></header><div class="strip">★ WELCOME TO THE INFORMATION SUPERHIGHWAY ★</div><div class="layout"><nav aria-label="Contents"><h2>Site index</h2><ul><li><a href="#section-1">Introduction</a></li><li><a href="#section-2">1. Before the Web: The origins of the Internet</a></li><li><a href="#section-5">2. Tim Berners-Lee and the information problem at CERN</a></li><li><a href="#section-6">3. March 1989: The proposal that changed the world</a></li><li><a href="#section-7">4. The three technologies that made the Web possible</a></li></ul><img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAKAAAABkCAIAAACO1KzYAAAE7klEQVR4nO3dT4iUZRzA8c/kPxKsPVseKjQyCpNSKWJXl7DAS2RgJ43+XLxFFuZhNfSQQQWBl0o26lId7KCVYjmrpkFoZSkWhKeQEmKtcHFznQ7LGzM777izzuzMM888X/bwvL/nmef37n55nmee511mCqVSqVDYJtHhlEoDuR4LbG35zSRaxw3tvoHE9JIER04SHDlJcOQkwZGTBEdOEhwopdJAU/pJ++DISSM4cpLgyJnZskzNWlSioTWPANIIjpzWjeBxhoaGWpwxQHp7e1uWK43gyEmCIycJjpwkOHJa/SZrAn19fe29gdZQLBbblTqN4MhJgiMnCY6cJDhykuDISYIjJwmOnPAED/JkVv6BN7PyW6xtrLYrCU/wMR4A87jC8iy+nCON1XYlQQq+H6zgM+Yyh1nM5ffGaruSNh9V5nCa2ynwIEeYz32M8W3DtV1JeIJLnGURy3iDBazgCocbru1KwpuicYxl3MjfHGNF5SLaSG33Earg9fwEzrKQWzjXjNruI0jB39DLUVDiPOebVNt9hLcG4x9mlV2uaV5t9xHkCE40jyQ4cpLgyEmCIycJjpwgBQ/nXT5OkSJXssJaRvi4rOWHjNTopJz3yn7vOnPtzMt+iSKHOJo95AiPILdJuexhDximLwu+y53MYIwCd3B5sn7mMMrVqeeSl328fA+7A3Uc5AieEiezv+wSTtXRfiWHmn0PP3Jbs/tsEp0veD+rwWr219G+zmZTop/vm91nkwhyip5NsfLyGhxgI9tYxa46Or+Ji9ebawLjry1wkWen8sIWEqTg0cqVb/iajf/kKgvAX5P1vJgzDeSawGjVCh0enT9F4wt2cLCOlmvYO+23ExRBjuCpso8d3FsZnJ09U8LXvAwW8XNLb63tBCm4p+7L8fKpspno/9q5eT1/2kCuWtnDJoopun66bH7WdYK7jyQ4cjpK8HOcZIh92b4IT3OC45xgfRYcqTyuGp4sfik7YS7yQo1cuYfhwRPkm6xcHuEpHmKExxikn9U8Qz/D9LCX3zjIZWbSV3mIoXZ8wo42N9c1DqgDJsgR/HBe8EVeyR4Wfc6vzGITm7KBOMxL2XYIA+R+VGCt+KS5OpMgBT/KByysDN7Nd2WXz/Mvd1UGT7I4K38FVlZ1Xis+aa7OJMgpegvz2cLlbEXEjDpeWKBUdjnAq3nPjqrj5SfSm+vL1SEEOYJxgTPML4v8wpKsXOB9cIalZW2WcrrsssgYq6o6r46Pr8HjP8dr5OpMghS8jk84x7qy4C62MydrMF54nZ3cDHp4jZ2VXV3fSpybqzMJcoqexxOMVQY/YiEnuMAfbAQHuJVDXGY2b/Nl5asOM5pnaEK8fIo+zua8XJ1JkILfqRHfzvaq4G52VwV7ysr9dcSrD65zc03oZAMbsvIggzXat5UgBXcKg4FKLSfINTjRPJomOH0lQ5g0TXD6lukwafMa3MbP2e0S0hocOUlw5CTBkZMER04SHDk1Bad9bRzU3CZN0762ld/qlpCm6OiJ7RvAt24NpZNASCM4cpLgyEmCIycJjpwkuMOY6vlEEtxhTPV8IgmOnND3wcViX7tvYXL6+ortvoWapBEcOUlw5CTBkZMER04S3Gam+7l76O+iEw2SRnDkJMGRkwRHThIcOUlw5CTBkZMEN5nQ/p887YMjJ43gyEmCI+c/nPRNzNo+GxkAAAAASUVORK5CYII=" alt="Pixel art vintage computer terminal"><div class="badges"><span>HTML POWERED</span><span>100% JS FREE</span></div></nav><main>
+
+<h2 id="section-1"><strong>Introduction</strong></h2>
+<p>Today, the World Wide Web is an almost inseparable part of human civilization. Billions of people use websites to communicate, learn, shop, work, publish information and entertain themselves. Entire industries, economies and communities exist because of it.</p>
+<p>Yet there was a time when the entire World Wide Web consisted of a single website running on a single computer.</p>
+<p>There were no search engines, social media platforms, online marketplaces or streaming services. There were no influencers, cookies or targeted advertisements. The Web was originally conceived as a relatively simple solution to a scientific information-sharing problem.</p>
+<p>Its invention would fundamentally transform the relationship between humanity and information, becoming one of the most consequential technological developments in modern history.</p>
+<h2 id="section-2"><strong>1. Before the Web: The origins of the Internet</strong></h2>
+<p>The story of the World Wide Web begins decades before the first website appeared. To understand its creation, it is important to distinguish between two technologies that are frequently confused: the Internet and the World Wide Web.</p>
+<p>The Internet is the underlying infrastructure that allows computers and networks to communicate. The World Wide Web is an information system that operates on top of that infrastructure.</p>
+<h3 id="section-3"><strong>The 1960s and the birth of ARPANET</strong></h3>
+<p>During the 1960s, computer scientists began exploring ways to connect geographically separated computers. Computers were expensive, enormous and generally operated independently of one another.</p>
+<p>In 1962, American computer scientist J. C. R. Licklider described a concept known as the Galactic Network, envisioning interconnected computers through which people could remotely access information and software.</p>
+<p>Research into packet switching subsequently made it possible to divide digital information into smaller units and transmit them across networks.</p>
+<p>In 1969, ARPANET, a research network funded by the United States government, began operating. It would become one of the most important predecessors of the modern Internet.&amp;#x20;</p>
+<p><a class="source-icon" href="https://www.google.com/s2/favicons?domain=https://www.internetsociety.org&amp;sz=32"><img alt="Source icon" height="16" src="https://www.google.com/s2/favicons?domain=https://www.internetsociety.org&amp;sz=32" width="16"/> Source icon</a></p>
+<p>Internet Society</p>
+<h3 id="section-4"><strong>The emergence of the Internet</strong></h3>
+<p>During the 1970s, researchers including Vint Cerf and Bob Kahn developed technologies that allowed different computer networks to communicate.</p>
+<p>On January 1, 1983, ARPANET transitioned to TCP/IP, establishing a fundamental technological foundation of the modern Internet.&amp;#x20;</p>
+<p><a class="source-icon" href="https://www.google.com/s2/favicons?domain=https://www.internetsociety.org&amp;sz=32"><img alt="Source icon" height="16" src="https://www.google.com/s2/favicons?domain=https://www.internetsociety.org&amp;sz=32" width="16"/> Source icon</a></p>
+<p>Internet Society+1</p>
+<p>By the late 1980s, researchers could already send electronic mail, transfer files and remotely access computers.</p>
+<p>However, finding and navigating information remained comparatively difficult. The world had interconnected computers, but it did not yet have an interconnected system of webpages.</p>
+<p>That distinction would become central to the invention of the Web.</p>
+<h2 id="section-5"><strong>2. Tim Berners-Lee and the information problem at CERN</strong></h2>
+<figure class="photo"><img alt="Remembering the Day the World Wide Web Was Born | Scientific American" loading="lazy" src="https://images.openai.com/static-rsc-4/epCoCswWOXj9lwx_PiiT38q70-mlMJEM_ZX1xZc_NQpv8bGPmwqza7n90rhNcB7NsuqXqi-bFsbx3s0o_APrEM4OK8_b9K6HeLUunoT-jlhtc385zb17NnZ81P4Wxf48FDaRhojMS2oxevV4fuoYzhH-D-cZRXvKWZWwKGsXFj4?purpose=inline"/><figcaption><a href="https://images.openai.com/static-rsc-4/epCoCswWOXj9lwx_PiiT38q70-mlMJEM_ZX1xZc_NQpv8bGPmwqza7n90rhNcB7NsuqXqi-bFsbx3s0o_APrEM4OK8_b9K6HeLUunoT-jlhtc385zb17NnZ81P4Wxf48FDaRhojMS2oxevV4fuoYzhH-D-cZRXvKWZWwKGsXFj4?purpose=inline">Remembering the Day the World Wide Web Was Born | Scientific American</a></figcaption></figure>
+<p><strong>Sir Tim Berners-Lee</strong></p>
+<p>British computer scientist and inventor of the World Wide Web.</p>
+<p>His work at CERN between 1989 and 1994 established the foundations of modern web technology.</p>
+<p>In the late 1980s, Tim Berners-Lee was working at CERN near Geneva, Switzerland.</p>
+<p>CERN brought together scientists from universities and research institutions around the world. These researchers generated enormous amounts of scientific information, including experimental results, technical documentation, software and research papers.</p>
+<p>The problem was that information was distributed across numerous computers and incompatible systems. Researchers frequently needed to learn different software simply to access different documents.</p>
+<p>Berners-Lee recognized that the problem was not necessarily a shortage of information, but the difficulty of connecting it.</p>
+<p>He imagined a universal system in which documents could reference one another, regardless of the computer on which they were stored.</p>
+<p>His approach combined three existing technological concepts:</p>
+<ul>
+<li>Computer networking</li>
+<li>Hypertext</li>
+<li>Distributed information systems</li>
+</ul>
+<p>Together, these technologies could create a global network of interconnected knowledge.&amp;#x20;</p>
+<p><a class="source-icon" href="https://www.google.com/s2/favicons?domain=https://home.cern&amp;sz=32"><img alt="Source icon" height="16" src="https://www.google.com/s2/favicons?domain=https://home.cern&amp;sz=32" width="16"/> Source icon</a></p>
+<p>CERN+1</p>
+<h2 id="section-6"><strong>3. March 1989: The proposal that changed the world</strong></h2>
+<figure class="photo"><img alt="Happy 30th birthday to the World Wide Web – Physics World" loading="lazy" src="https://images.openai.com/static-rsc-4/kjG_rf7W-Hfch_M1hKSzjxv6YQknu3kcr6vOdgzJCx4Zqy9hmigvwa5cHZMXtadQF3kRQ3_sG-dxXFHPHN7BHXGXsc7NuEh9yixxvjYpb9tYt69IJrWv6qeJQ6Av_-1BUW7SQ-BvAI8BnMDR0cbWrDqyBNPLKlixfNfhL4tXups?purpose=inline"/><figcaption><a href="https://images.openai.com/static-rsc-4/kjG_rf7W-Hfch_M1hKSzjxv6YQknu3kcr6vOdgzJCx4Zqy9hmigvwa5cHZMXtadQF3kRQ3_sG-dxXFHPHN7BHXGXsc7NuEh9yixxvjYpb9tYt69IJrWv6qeJQ6Av_-1BUW7SQ-BvAI8BnMDR0cbWrDqyBNPLKlixfNfhL4tXups?purpose=inline">Happy 30th birthday to the World Wide Web – Physics World</a></figcaption></figure>
+<p><a href="https://physicsworld.com/a/happy-30th-birthday-to-the-world-wide-web/?utm_source=chatgpt.com">physicsworld.com</a></p>
+<p>In March 1989, Berners-Lee submitted a document titled <em>Information Management: A Proposal</em>.</p>
+<p>The proposal outlined a system that would allow information to be organized through interconnected relationships rather than rigid, isolated hierarchies.</p>
+<p>His supervisor, Mike Sendall, famously described the proposal as:</p>
+<blockquote>
+<p>Vague, but exciting.</p>
+</blockquote>
+<p>Although the project did not immediately receive widespread recognition, Berners-Lee continued developing the concept.&amp;#x20;</p>
+<p><a class="source-icon" href="https://www.google.com/s2/favicons?domain=https://worldwideweb.cern.ch&amp;sz=32"><img alt="Source icon" height="16" src="https://www.google.com/s2/favicons?domain=https://worldwideweb.cern.ch&amp;sz=32" width="16"/> Source icon</a></p>
+<p>WorldWideWeb NeXT Application</p>
+<p>In November 1990, he collaborated with Belgian engineer Robert Cailliau to produce a more formal proposal for the project.</p>
+<p>It was titled <em>WorldWideWeb: Proposal for a HyperText Project</em>.</p>
+<p>The name World Wide Web reflected the fundamental idea that documents could form a vast network of interconnected information.</p>
+<p>Rather than building a single enormous database, Berners-Lee envisioned a decentralized environment where independently maintained documents could be connected through hyperlinks.&amp;#x20;</p>
+<p><a class="source-icon" href="https://www.google.com/s2/favicons?domain=https://timeline-upgrade.web.cern.ch&amp;sz=32"><img alt="Source icon" height="16" src="https://www.google.com/s2/favicons?domain=https://timeline-upgrade.web.cern.ch&amp;sz=32" width="16"/> Source icon</a></p>
+<p>timeline.web.cern.ch</p>
+<h2 id="section-7"><strong>4. The three technologies that made the Web possible</strong></h2>
+<p>By the end of 1990, Berners-Lee had established three foundational technologies that remain central to the Web today.&amp;#x20;</p>
+<p><a class="source-icon" href="https://www.google.com/s2/favicons?domain=https://home.web.cern.ch&amp;sz=32"><img alt="Source icon" height="16" src="https://www.google.com/s2/favicons?domain=https://home.web.cern.ch&amp;sz=32" width="16"/> Source icon</a></p>
+<p>CERN</p>
+<table>
+<thead>
+<tr>
+<th>Technology</th>
+<th>Full name</th>
+<th>Purpose</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>HTML</td>
+<td>HyperText Markup Language</td>
+<td>Structures webpage content</td>
+</tr>
+<tr>
+<td>HTTP</td>
+<td>HyperText Transfer Protocol</td>
+<td>Transfers web resources</td>
+</tr>
+<tr>
+<td>URL</td>
+<td>Uniform Resource Locator</td>
+<td>Identifies the location of a resource</td>
+</tr>
+</tbody>
+</table>
+<h3 id="section-8"><strong>HTML: The language of webpages</strong></h3>
+<p>HTML allowed documents to contain headings, paragraphs, lists and hyperlinks.</p>
+<p>An early webpage could be written using remarkably simple code:</p>
+<pre><code>&lt;html&gt;
+&lt;head&gt;
+    &lt;title&gt;My First Website&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+    &lt;h1&gt;Welcome to the World Wide Web&lt;/h1&gt;
+
+    &lt;p&gt;This is a hypertext document.&lt;/p&gt;
+
+    &lt;a href="another-page.html"&gt;
+        Visit another page
+    &lt;/a&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</code></pre>
+<hr><p><a href="#top">[ Back to top ]</a></p></main></div><footer>WORLD WIDE WEB HISTORY ARCHIVE &nbsp; | &nbsp; Episode 02<br>Made with HTML &amp; CSS only.</footer></div></body></html>

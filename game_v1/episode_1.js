@@ -225,9 +225,64 @@ function breakObject(body) {
   } catch (e) {}
 }
 
+function shatter(body) {
+  const el = body.domEl;
+  const w = el.offsetWidth;
+  const h = el.offsetHeight;
+  const box = document.createElement("div");
+  box.dataset.noPlatform = ""; // the pieces must not hurt the cursor
+  Object.assign(box.style, {
+    position: "fixed",
+    left: `${body.position.x - w / 2}px`,
+    top: `${body.position.y - h / 2}px`,
+    width: `${w}px`,
+    height: `${h}px`,
+    transform: `rotate(${body.angle}rad)`,
+    pointerEvents: "none",
+  });
+  document.body.appendChild(box);
+
+  const COLS = 4, ROWS = 2;
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      const piece = el.cloneNode(true);
+      piece.removeAttribute("id");
+      piece.removeAttribute("contenteditable");
+      Object.assign(piece.style, {
+        position: "absolute", left: "0", top: "0", margin: "0",
+        width: `${w}px`, height: `${h}px`, boxSizing: "border-box",
+        transform: "none",
+        clipPath: `inset(${(row * 100) / ROWS}% ${100 - ((col + 1) * 100) / COLS}% ${100 - ((row + 1) * 100) / ROWS}% ${(col * 100) / COLS}%)`,
+      });
+      box.appendChild(piece);
+
+      const dx = (col - (COLS - 1) / 2) * 60 + (Math.random() - 0.5) * 40;
+      const dy = (row - (ROWS - 1) / 2) * 90 + (Math.random() - 0.5) * 40;
+      const spin = (Math.random() - 0.5) * 180;
+      piece.animate(
+        [
+          { transform: "translate(0, 0) rotate(0deg)", opacity: 1 },
+          { transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg)`, opacity: 0 },
+        ],
+        { duration: 900, easing: "ease-out", fill: "forwards" }
+      );
+    }
+  }
+  setTimeout(() => box.remove(), 900);
+}
+
 // "when `hitter` strikes `target` at least this fast, do this"
 const RULES = [
-  { hitter: "gameobj2", target: "gameobj1", minSpeed: 4, effect: breakObject },
+    {
+    hitter: "gameobj2",
+    target: "gameobj1",
+    minSpeed: 4,
+    effect: (target) => {
+      shatter(target); // animate first, while it's still visible
+      breakObject(target);
+      window.completeEpisode("episode_1");
+    },
+  },
 ];
 
 Events.on(mouseConstraint.body ? mouseConstraint : engine, "collisionStart", (event) => {

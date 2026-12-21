@@ -33,3 +33,22 @@ Second episode:
 - basically old website
 
 => after you pass a certain level, you get stopped in the "vertical scroll"
+
+
+Add these as checkpoints:
+If gameobj1 is already broken in your browser, it won't count as completed. Reset it in the console and reload:
+
+js
+localStorage.removeItem("worstWebsite.episode1.world");
+
+To check progress on your home page, which doesn't load game.js, use this in home.js:
+
+js
+const done = JSON.parse(localStorage.getItem("worstWebsite.completed") || "[]");
+if (done.includes("episode_1")) { /* e.g. unlock the episode 2 button */ }
+
+
+- add sound effects.
+
+- add pip 
+

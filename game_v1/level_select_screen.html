@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Internet Adventure | Level Select</title>
+<style>
+*{box-sizing:border-box} body{margin:0;min-height:100vh;display:grid;place-items:center;font-family:Tahoma,Verdana,sans-serif;background-color:var(--bg);background-image:var(--pattern);color:#151515;transition:background-color .4s; padding:24px;--bg:#143d30;--accent:#174b35;--pattern:repeating-linear-gradient(90deg,transparent 0 38px,#64a87933 39px 41px,transparent 42px 80px),repeating-linear-gradient(0deg,transparent 0 38px,#64a87933 39px 41px,transparent 42px 80px)}
+body[data-theme="1"]{--bg:#008080;--accent:#000080;--pattern:repeating-linear-gradient(135deg,transparent 0 5px,#ffffff08 6px 7px)}
+body[data-theme="2"]{--bg:#142943;--accent:#174b83;--pattern:radial-gradient(circle,#75c9ff88 2px,transparent 3px),linear-gradient(45deg,transparent 49%,#75c9ff25 50%,transparent 51%);background-size:80px 80px}
+body[data-theme="3"]{--bg:#25204e;--accent:#502a85;--pattern:radial-gradient(circle,#fff 1px,transparent 2px),radial-gradient(circle,#c2aaff 1px,transparent 2px);background-size:73px 91px,127px 113px}
+body[data-theme="4"]{--bg:#101827;--accent:#075c78;--pattern:linear-gradient(90deg,#49d9ff18 1px,transparent 1px),linear-gradient(#49d9ff18 1px,transparent 1px);background-size:32px 32px}
+.window{position:relative;z-index:1;width:min(680px,100%);background:#c0c0c0;border:3px outset #eee;box-shadow:12px 14px 0 #0005;padding:3px}.titlebar{background:var(--accent);color:white;padding:8px 10px;font-weight:bold;display:flex;justify-content:space-between;gap:10px;font-size:14px}.menu{padding:9px 10px;font-size:12px;border-bottom:1px solid #888}.screen{background:#fff;border:2px inset #ddd;margin:8px;padding:clamp(16px,4vw,30px);min-height:420px}.chapter-label{font:12px monospace;color:var(--accent);letter-spacing:2px}h1{font-size:clamp(24px,5vw,36px);margin:10px 0} .description{font-size:14px;color:#555;line-height:1.5;min-height:42px}.episodes{list-style:none;padding:0;margin:18px 0 0}.episodes a{display:flex;align-items:center;gap:12px;padding:12px 8px;border-bottom:1px dotted #aaa;color:#000080;text-decoration:underline;font-size:14px}.episodes a:hover,.episodes a:focus-visible{background:var(--accent);color:white}.number{font:12px monospace;color:inherit;text-decoration:none}.navigation{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px}.navigation button{font:bold 16px monospace;background:#ddd;border:3px outset #eee;padding:9px 18px;cursor:pointer;color:#111}.navigation button:active{border-style:inset}.navigation button:disabled{color:#888;cursor:default}.counter{font:13px monospace;text-align:center}.status{border:2px inset #ddd;margin:3px;padding:6px 9px;font:11px monospace;display:flex;justify-content:space-between;gap:8px}#ambient{position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.65}button:focus-visible,a:focus-visible{outline:2px dashed #e99b00;outline-offset:2px}@media(max-width:480px){body{padding:10px}.screen{margin:4px;min-height:390px}.navigation button{padding:8px 12px}.status{font-size:10px}}
+</style></head><body data-theme="0"><canvas id="ambient" aria-hidden="true"></canvas><main class="window"><header class="titlebar"><span>▣ INTERNET ADVENTURE — Level Select</span><span aria-hidden="true">▁ □</span></header><div class="menu">Campaign / Chapter directory</div><section class="screen" aria-live="polite"><div class="chapter-label" id="label"></div><h1 id="title"></h1><p class="description" id="description"></p><ul class="episodes" id="episodes"></ul></section><nav class="navigation" aria-label="Chapter navigation"><button id="prev" aria-label="Previous chapter">&lt;-</button><span class="counter" id="counter"></span><button id="next" aria-label="Next chapter">-&gt;</button></nav><footer class="status"><span id="status"></span><span>← / → to navigate</span></footer></main>
+<script> 
+const chapters=
+[
+     {
+    "title": "The World Wide Web",
+    "episodes": [
+      [
+        "episode_1.html",
+        "Episode 1: Tutorial"
+      ],
+      [
+        "episode_2.html",
+        "Episode 2: HTML tag run"
+      ],
+      [
+        "episode_3.html",
+        "Episode 3: The history of the world wide web"
+      ],
+      [
+        "chapter_4_episode_3.html",
+        "Episode 3: The URL network"
+      ],
+      [
+        "chapter_4_episode_4.html",
+        "Episode 4: HTTP and URLs"  
+      ],
+      [
+        "chapter_4_episode_5.html",
+        "Episode 5: Web Browsers"
+      ]
+    ]
+  },
+  {
+    "title": "Inside the Computer",
+    "episodes": [
+      [
+        "chapter_1_episode_1.html",
+        "Episode 1: What Is a Computer?"
+      ],
+      [
+        "chapter_1_episode_2.html",
+        "Episode 2: Binary and Bits"
+      ],
+      [
+        "chapter_1_episode_3.html",
+        "Episode 3: Logic Gates"
+      ],
+      [
+        "chapter_1_episode_4.html",
+        "Episode 4: The CPU"
+      ],
+      [
+        "chapter_1_episode_5.html",
+        "Episode 5: Memory and Storage"
+      ]
+    ]
+  },
+  {
+    "title": "Booting Up",
+    "episodes": [
+      [
+        "chapter_2_episode_1.html",
+        "Episode 1: Booting a Computer"
+      ],
+      [
+        "chapter_2_episode_2.html",
+        "Episode 2: Operating Systems"
+      ],
+      [
+        "chapter_2_episode_3.html",
+        "Episode 3: Files and Folders"
+      ],
+      [
+        "chapter_2_episode_4.html",
+        "Episode 4: The Command Line"
+      ]
+    ]
+  },
+  {
+    "title": "Connecting Computers",
+    "episodes": [
+      [
+        "chapter_3_episode_1.html",
+        "Episode 1: Computer Networks"
+      ],
+      [
+        "chapter_3_episode_2.html",
+        "Episode 2: Packets and Protocols"
+      ],
+      [
+        "chapter_3_episode_3.html",
+        "Episode 3: Routers and IP Addresses"
+      ],
+      [
+        "chapter_3_episode_4.html",
+        "Episode 4: DNS"
+      ],
+      [
+        "chapter_3_episode_5.html",
+        "Episode 5: The Internet"
+      ]
+    ]
+  },
+ 
+  {
+    "title": "The Modern Internet",
+    "episodes": [
+      [
+        "chapter_5_episode_1.html",
+        "Episode 1: Search Engines"
+      ],
+      [
+        "chapter_5_episode_2.html",
+        "Episode 2: Data Centres and Cloud Computing"
+      ],
+      [
+        "chapter_5_episode_3.html",
+        "Episode 3: Cybersecurity"
+      ],
+      [
+        "chapter_5_episode_4.html",
+        "Episode 4: Encryption and Privacy"
+      ],
+      [
+        "chapter_5_episode_5.html",
+        "Episode 5: The Future of the Internet"
+      ]
+    ]
+  }
+]
+;
+const descriptions=['Explore the components and logic that make computers work.','Start the machine and discover the software that brings it to life.','Follow data as it travels between connected computers.','Explore the origins and building blocks of the World Wide Web.','Discover the infrastructure and ideas behind our connected world.'];
+const themes=['CIRCUIT BOARD','DESKTOP OS','NETWORK GRID','EARLY WEB','DIGITAL FUTURE'];
+let current=0;const $=id=>document.getElementById(id);
+function render(){const c=chapters[current];document.body.dataset.theme=current;$('label').textContent='CHAPTER '+String(current+1).padStart(2,'0');$('title').textContent=c.title;$('description').textContent=descriptions[current];$('episodes').replaceChildren(...c.episodes.map(([href,title],i)=>{const li=document.createElement('li'),a=document.createElement('a'),n=document.createElement('span');a.href=href;n.className='number';n.textContent='['+String(i+1).padStart(2,'0')+']';a.append(n, title.replace(/^Episode \d+: /,''));li.append(a);return li}));$('counter').textContent=(current+1)+' / '+chapters.length;$('prev').disabled=current===0;$('next').disabled=current===chapters.length-1;$('status').textContent=themes[current]+' • '+c.episodes.length+' EPISODES';}
+function change(n){current=Math.max(0,Math.min(chapters.length-1,current+n));render()}
+$('prev').onclick=()=>change(-1);$('next').onclick=()=>change(1);document.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();change(e.key==='ArrowLeft'?-1:1)}});render();
+</script>
+<script type="module">
+// Optional KAPLAY-powered ambient particles. Navigation works without the CDN.
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){try{
+const {default:kaplay}=await import('https://cdn.jsdelivr.net/npm/kaplay@3001.0.19/dist/kaplay.mjs');
+const k=kaplay({canvas:document.getElementById('ambient'),global:false,background:null,debug:false});
+const palette=[[100,210,130],[170,240,240],[90,190,255],[205,170,255],[50,230,255]];
+for(let i=0;i<35;i++){const dot=k.add([k.rect(3,3),k.pos(k.rand(0,k.width()),k.rand(0,k.height())),k.color(...palette[0]),k.opacity(k.rand(.15,.65))]);const speed=k.rand(12,40);dot.onUpdate(()=>{dot.color=k.rgb(...palette[current]);dot.pos.x+=speed*k.dt();if(dot.pos.x>k.width())dot.pos.x=0;});}
+}catch(e){document.getElementById('ambient').hidden=true;}}
+</script></body></html>

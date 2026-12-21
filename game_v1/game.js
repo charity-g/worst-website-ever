@@ -103,6 +103,27 @@ function saveGame() {
   }
 }
 
+// ---------- completed episodes (shared by all episodes) ----------
+const PROGRESS_KEY = "worstWebsite.completed";
+
+window.completedEpisodes = () => {
+  try {
+    return JSON.parse(localStorage.getItem(PROGRESS_KEY)) || [];
+  } catch (e) {
+    return [];
+  }
+};
+
+window.completeEpisode = (id) => {
+  const done = window.completedEpisodes();
+  if (done.includes(id)) return;
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify([...done, id]));
+  } catch (e) {
+    // storage unavailable: completion isn't remembered
+  }
+};
+
 const saved = loadSave();
 state.deaths = saved.deaths;
 player.setHP(saved.hp);
